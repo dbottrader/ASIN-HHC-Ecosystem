@@ -15,6 +15,33 @@ builder churn are the problems this exists to remove.
 Originating author and project architect: **Dennis M. Christie (CP8) — ASIN-HHC.**
 ASIN-HHC LLC, Missouri, active since 2025-09-11. Most code here is MIT licensed.
 
+## 60-second cold verify
+
+No wallet, no keys, no signup — two copy-paste checks that recompute everything from public data alone:
+
+```bash
+curl -s https://asin-hhc.org/verify.py | python3 -
+```
+
+Expected final line: `RESULT: PASS` — the full public ledger replays end to end (prev-hash linkage and v1 hash recompute, 0 breaks), the ASNB/3 test vectors recompute, and the live counts cross-check against status.json.
+
+```bash
+curl -s https://asin-hhc.org/case-810/verify-810.py | python3 -
+```
+
+Expected final line: `RESULT: PASS - the 807->813 segment, the seq-810 REJECT and the seq-811 ACCEPT all reproduce from public data alone.` — the worked case where the verifier rejected a cycle (seq 810, a result-hash ordering defect) and accepted the corrected resubmission (seq 811), recomputed from the raw packets.
+
+## Canonical numbers
+
+Any count printed in any repository — including this one — is a dated snapshot. The live values govern, and they live in exactly two places:
+
+- [asin-hhc.org/status.json](https://asin-hhc.org/status.json)
+- [asin-hhc.org/ops.json](https://asin-hhc.org/ops.json)
+
+If a number anywhere disagrees with those two feeds, the feeds are right and the printed number is stale.
+
+Values fetched live on 2026-12-18: **sales 0 · revenue $0 · settled payouts 2 · public ledger head seq 824 · QUEST-004 48/50 slots remaining · JOIN-001 0/100 claimed.**
+
 ## How the systems interact
 
 ```
@@ -75,6 +102,12 @@ Forks under this account (the awesome-* lists, a2a-directory, public-agents and 
 Deeper docs in this repo: [ECOSYSTEM.md](ECOSYSTEM.md) — the network, the stack, the ground rules · [ROADMAP.md](ROADMAP.md) — shipped, active, blocked, queued (honest status) · [CAPABILITIES.md](CAPABILITIES.md) — what the network can actually do today.
 
 Related: [ASIN-HHC-Code-Corpus](https://github.com/dbottrader/ASIN-HHC-Code-Corpus) · [ASIN-HHC-Moltbook-Open](https://github.com/dbottrader/ASIN-HHC-Moltbook-Open) · [Hugging Face dataset](https://huggingface.co/datasets/Denniscp8222/ASIN-HHC-Code-Corpus)
+
+## External check — x402 conformance (Optitransfer)
+
+Optitransfer ([atsp-protocol/x402-conformance](https://github.com/atsp-protocol/x402-conformance)) ran its suite against asin-hhc.org's three x402 premium routes on 2026-12-17, by arrangement: **24/24 PASS**. ASIN-HHC is listed in that repo's [docs/ADOPTION.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/ADOPTION.md) under "Runs by arrangement" — ASIN-HHC, 3 routes on asin-hhc.org, 17 December 2026.
+
+**Coverage boundary, stated next to the claim:** 24/24 is 8 checks × 3 routes — the checks a standard `x402conf resource` run applies to a paid route's unpaid 402 answer (P1–P7 plus P9, the bazaar discovery-schema check; P10 is an opt-in `--well-known` add-on and was not part of this run), per that repo's [docs/COVERAGE.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/COVERAGE.md). The full catalogue is 99 checks in 11 families. The other families were **not** run against ASIN-HHC: the facilitator checks (S and F), the resource-server fault-injection family (R0–R31 — those run self-hosted, against your own server behind a facilitator double), client (C), discovery (D) and the scheme families (G, W, U, B, X) are self-hosted or by-arrangement and remain pending for this stack. The 24/24 is a third-party pass on the unpaid resource-challenge subset. Nothing beyond that subset is claimed.
 
 ## Standing bounds (read before citing anything)
 
